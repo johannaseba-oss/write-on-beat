@@ -24,6 +24,7 @@
 :root.ub{--page:color-mix(in srgb,var(--ub) 32%,light-dark(#fff,#141415));--card:color-mix(in srgb,var(--ub) 9%,light-dark(#fcfcfc,#1e1e20));--soft:color-mix(in srgb,var(--ub) 20%,light-dark(#f7f7f6,#28282c));--bg:var(--ub)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding:28px 16px}
 .scroll{overflow-x:auto}
 .m{display:inline-block;flex:none;background:var(--c,var(--ink));-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;border:0;padding:0;min-height:0;border-radius:0}
@@ -144,6 +145,28 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:ns-resize}
 #notesTxt:focus{outline:2px solid var(--acc)}
 #notesBtn{position:fixed;right:calc(max(20px,env(safe-area-inset-right)) + 76px);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 10px);z-index:40;background:var(--dark);color:var(--darkInk);box-shadow:0 8px 24px rgba(0,0,0,.22)}
 #notesBtn[hidden]{display:none}
+.avatar{width:56px;height:56px;min-height:0;padding:0;border-radius:50%;overflow:hidden;background:var(--pill);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar svg{width:28px;height:28px;color:var(--grey)}
+.hhead{text-align:center;padding:12px 16px 34px}
+.hhead h1{margin-bottom:8px}
+.hhead p{color:var(--grey);margin:0}
+#homeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:24px 20px}
+.card{display:flex;flex-direction:column;gap:3px;text-align:left;background:none;border:0;padding:0;min-height:0;border-radius:0;cursor:pointer;color:var(--ink);font:inherit;align-items:stretch;justify-content:flex-start}
+.card .cv{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden;background:var(--soft);display:grid;place-items:center;margin-bottom:8px;transition:transform .15s}
+.card:hover .cv{transform:translateY(-3px)}
+.card:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:20px}
+.card .cv img{width:100%;height:100%;object-fit:cover}
+.card .cv .m{width:44%;height:44%;--c:var(--acc)}
+.card.new .cv{border:2px dashed var(--line);background:none;font-size:46px;font-weight:300;color:var(--grey)}
+.card b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card small{color:var(--grey);font-size:13px}
+.cvbtn{position:absolute;right:10px;bottom:10px;min-height:32px;padding:0 12px;font-size:12px;background:rgba(0,0,0,.62);color:#fff;opacity:0;transition:opacity .15s}
+.card:hover .cvbtn,.cvbtn:focus-visible{opacity:1}
+@media(hover:none){.cvbtn{opacity:1}}
+.coverBtn{width:44px;height:44px;min-height:0;padding:0;border-radius:8px;background:var(--soft) center/cover no-repeat;box-shadow:inset 0 0 0 1px var(--line)}
+.coverBtn:not(.has)::after{content:"+";color:var(--grey);font-size:20px}
+body.onhome #fab,body.onhome #notesBtn,body.onhome #notes{display:none!important}
 #fab{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));z-index:40;width:64px;height:64px;min-height:0;padding:0;border-radius:50%;background:var(--dark);color:var(--darkInk);font-size:22px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #fab.on{background:var(--acc);color:var(--accInk)}
 #fab:hover{transform:scale(1.05)}
@@ -195,10 +218,21 @@ footer .m{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Write on Beat">
-<script src="config.js?v=mxpf2a7z"></script>
+<script src="config.js?v=mxpf8a0x"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
+<div class="page" id="home" hidden>
+ <div class="top">
+  <button id="avatar" class="avatar" aria-label="Profilbild ändern" title="Profilbild ändern"></button>
+  <span class="brand">Write on Beat</span>
+  <div class="right"><button id="homeTheme" class="pillb"></button><button id="homeLogout" class="pillb" hidden>Abmelden</button></div>
+ </div>
+ <section class="hhead"><h1>Deine <span>Songs</span></h1><p id="homeCount"></p></section>
+ <section class="panel"><div id="homeGrid"></div></section>
+ <footer><span>Write on Beat</span><span>Cover und Profilbild werden quadratisch zugeschnitten.</span></footer>
+ <input type="file" id="coverFile" accept="image/*" hidden><input type="file" id="avatarFile" accept="image/*" hidden>
+</div>
 <div id="auth">
  <div class="abox">
   <h1>Write <span>on</span> Beat</h1>
@@ -214,10 +248,10 @@ footer .m{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
   <div id="authMsg" role="status"></div>
  </div>
 </div>
-<div class="page">
+<div class="page" id="editor">
  <div class="top">
   <span class="brand"><button class="m" data-slot="brand" aria-label="Logo-Motiv ändern" title="Motiv ändern"></button>Write on Beat</span>
-  <select id="songSel" aria-label="Meine Songs"></select>
+  <button id="toHome" class="pillb">← Songs</button><button id="coverBtn" class="coverBtn" aria-label="Cover ändern" title="Cover ändern"></button><select id="songSel" aria-label="Meine Songs" hidden></select>
   <button id="newSong" class="pillb">+ Neuer Song</button>
   <button id="saveBtn" class="pillb darkb">Speichern</button>
   <button id="delSong" class="pillb">Löschen</button>
@@ -337,7 +371,7 @@ function renderList(){
  list.sort((a,b)=>(b.updated||0)-(a.updated||0));
  const sel=$('songSel');sel.innerHTML='';
  for(const x of list){const o=document.createElement('option');o.value=x.id;o.textContent=(x.id===song.id?song.title:x.title)||'Ohne Titel';sel.appendChild(o)}
- sel.value=song.id;
+ sel.value=song.id;renderHome();
 }
 const row=d=>({id:d.id,user_id:user.id,data:d,updated_at:new Date(d.updated||Date.now()).toISOString()});
 let chain=Promise.resolve(),saveT;
@@ -444,7 +478,7 @@ $('logout').onclick=async()=>{
 };
 
 $('songSel').onchange=async e=>{await persist();const s=songs.find(x=>x.id===e.target.value);if(s)loadSong(s)};
-$('newSong').onclick=async()=>{await persist();loadSong(newSong());st('Neuer Song');$('title').focus()};
+$('newSong').onclick=async()=>{await persist();loadSong(newSong());st('Neuer Song');openEditor();$('title').focus()};
 $('saveBtn').onclick=async()=>{dirty=true;await persist()};
 let delArm=0;
 $('delSong').onclick=async e=>{
@@ -452,7 +486,7 @@ $('delSong').onclick=async e=>{
   delArm=0;e.target.textContent='Löschen';
   const id=song.id;await removeSong(id);
   const next=songs.filter(x=>x.id!==id).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
-  loadSong(next||newSong());st('Gelöscht');return;
+  loadSong(next||newSong());st('Gelöscht');showHome();return;
  }
  delArm=Date.now();e.target.textContent='Wirklich löschen?';
  setTimeout(()=>{if(delArm&&Date.now()-delArm>=3000){e.target.textContent='Löschen';delArm=0}},3100);
@@ -826,7 +860,67 @@ $('colBtn').onclick=e=>{const o=$('colors').classList.toggle('open');e.target.se
 paintTheme();paintColors();
 $('title').value=song.title||'';
 setBpm(song.bpm||90,true);
-render();renderList();
+/* Startseite, Cover, Profilbild */
+async function squareImage(file,size){
+ const img=await createImageBitmap(file);
+ const s=Math.min(img.width,img.height),c=document.createElement('canvas');
+ c.width=c.height=size;
+ c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
+ return c.toDataURL('image/jpeg',.84);
+}
+const personSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+function paintAvatar(){const a=$('avatar');a.innerHTML=S.avatar?`<img src="${esc(S.avatar)}" alt="">`:personSvg}
+function paintCoverBtn(){const b=$('coverBtn');b.style.backgroundImage=song.cover?`url("${song.cover}")`:'';b.classList.toggle('has',!!song.cover)}
+function homeList(){
+ const list=songs.map(x=>x.id===song.id?song:x);
+ if(!list.some(x=>x.id===song.id)&&(song.updated||song.rows.some(r=>r.some(v=>v.trim()))))list.push(song);
+ return list.sort((a,b)=>(b.updated||0)-(a.updated||0));
+}
+function renderHome(){
+ if(!window.__wobReady)return;
+ const list=homeList(),g=$('homeGrid');
+ $('homeCount').textContent=list.length?`${list.length} ${list.length===1?'Song':'Songs'}`:'Noch keine Songs. Leg los.';
+ g.innerHTML='<button class="card new" id="homeNew"><span class="cv">+</span><b>Neuer Song</b><small>Leeres Sheet</small></button>'+list.map(x=>{
+  const bars=x.rows.filter(r=>r.some(v=>v.trim())).length,d=x.updated?new Date(x.updated).toLocaleDateString('de-DE',{day:'numeric',month:'short'}):'';
+  return `<div class="card" data-open="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.title||'Ohne Titel')} öffnen"><span class="cv">${x.cover?`<img src="${esc(x.cover)}" alt="">`:'<i class="m"></i>'}<button class="cvbtn" data-cover="${esc(x.id)}" aria-label="Cover ändern">Cover</button></span><b>${esc(x.title||'Ohne Titel')}</b><small>${bars} ${bars===1?'Bar':'Bars'} · ${x.bpm||90} BPM${d?' · '+d:''}</small></div>`;
+ }).join('');
+ g.querySelectorAll('.cv .m').forEach(m=>m.style.setProperty('--m',`url(${ICONS[S.icons.hero]||ICONS[DEF_ICONS.hero]})`));
+ paintAvatar();paintCoverBtn();
+}
+function showHome(initial){
+ if(!initial)persist();
+ if(playing)stop();
+ document.body.classList.add('onhome');$('editor').hidden=true;$('home').hidden=false;
+ $('homeTheme').textContent=$('themeBtn').textContent;
+ $('homeLogout').hidden=!$('logout');
+ renderHome();scrollTo(0,0);
+}
+function openEditor(){document.body.classList.remove('onhome');$('home').hidden=true;$('editor').hidden=false;paintCoverBtn();scrollTo(0,0)}
+let coverFor=null;
+const pickCover=id=>{coverFor=id;$('coverFile').click()};
+async function setCover(id,url){
+ if(id!==song.id){await persist();const s=songs.find(x=>x.id===id);if(!s)return;loadSong(s)}
+ song.cover=url;dirty=true;await persist();renderHome();
+}
+$('homeGrid').addEventListener('click',async e=>{
+ const cb=e.target.closest('[data-cover]');if(cb){e.stopPropagation();pickCover(cb.dataset.cover);return}
+ if(e.target.closest('#homeNew')){await persist();loadSong(newSong());openEditor();$('title').focus();return}
+ const c=e.target.closest('[data-open]');if(!c)return;
+ const id=c.dataset.open;
+ if(id!==song.id){await persist();const s=songs.find(x=>x.id===id);if(s)loadSong(s)}
+ openEditor();
+});
+$('homeGrid').addEventListener('keydown',e=>{const c=e.target.closest?.('[data-open]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
+$('coverFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!coverFor)return;try{await setCover(coverFor,await squareImage(f,480))}catch(err){st('Bild nicht lesbar')}};
+$('coverBtn').onclick=()=>pickCover(song.id);
+$('avatar').onclick=()=>$('avatarFile').click();
+$('avatarFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{S.avatar=await squareImage(f,256);saveSettings();paintAvatar()}catch(err){}};
+$('toHome').onclick=()=>showHome();
+$('homeTheme').onclick=()=>{$('themeBtn').click();$('homeTheme').textContent=$('themeBtn').textContent};
+$('homeLogout').onclick=()=>$('logout')?.click();
+window.__wobReady=true;
+
+render();renderList();showHome(true);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

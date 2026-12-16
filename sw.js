@@ -1,6 +1,6 @@
 // Write on Beat: App-Dateien für offline zwischenspeichern.
 // Immer zuerst das Netz fragen, nur ohne Verbindung den Zwischenspeicher nehmen.
-const CACHE = 'wob-v2';
+const CACHE = 'wob-v3';
 const FILES = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', e => {
