@@ -202,7 +202,7 @@ footer .m{width:20px;height:20px;vertical-align:-5px;margin-right:6px}
 <div id="auth">
  <div class="abox">
   <h1>Write <span>on</span> Beat</h1>
-  <p>Melde dich mit deiner E-Mail an. Du bekommst einen Login-Link und einen Code.</p>
+  <p>Melde dich mit deiner E-Mail an. Du bekommst einen Login-Link per Mail.</p>
   <form id="authForm">
    <input id="authEmail" type="email" autocomplete="email" required aria-label="E-Mail">
    <button id="authSend" type="submit">Login-Link senden</button>
@@ -428,8 +428,8 @@ $('authForm').onsubmit=async e=>{
  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
  $('authSend').disabled=false;
  if(error){authMsg('Hat nicht geklappt: '+error.message,true);return}
- authMsg('Check deine Mails: Klick auf den Link oder gib den Code hier ein.');
- $('codeForm').hidden=false;$('authCode').focus();
+ authMsg('Check deine Mails und klick auf den Login-Link.');
+ 
 };
 $('codeForm').onsubmit=async e=>{
  e.preventDefault();
